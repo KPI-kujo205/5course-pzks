@@ -88,6 +88,7 @@ function showVariant() {
   get('steps').hidden = !trace.length;
 }
 
+// лаба3-крок8: title — назва панелі, наприклад "Форма №1". Другий аргумент — дані цієї форми від variant.
 function panel(title, { expression, height, width, operations, tree }) {
   const article = document.createElement('article');
   article.innerHTML = '<h2></h2><code></code><p class="metrics"></p><div class="tree"></div>';
