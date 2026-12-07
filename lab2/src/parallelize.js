@@ -9,7 +9,7 @@ import { findZeroDivisions } from './zero.js';
 
 /**
  * Повний конвеєр: аналіз Лаб 1, пошук ділення на нуль, нормалізація, планування по ярусах.
- * @param {{source: string, simplify: boolean}} input
+ * @param {{source: string, simplify: boolean}} input source — вираз, наприклад "a*1+b". За simplify: true добуток a*1 спрощується до a.
  * @returns {{status: 'syntax-errors', errors: {pos: number, message: string}[]}
  *   | {status: 'division-by-zero', divisions: import('./zero.js').ZeroDivision[]}
  *   | ({status: 'ok', tree: import('./schedule.js').TreeNode} & ReturnType<typeof measure>)}

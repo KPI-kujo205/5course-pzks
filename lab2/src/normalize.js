@@ -9,8 +9,8 @@ import { constant, fromSigned, operation, variable } from './form.js';
 /**
  * Розкриває дужки, замінює `-` і `/` на знаки й обернені множники. Зведення доданків і множників
  * виконують `builders`: прості або з оптимізацією.
- * @param {import('./parse.js').Ast} ast
- * @param {Builders} builders
+ * @param {import('./parse.js').Ast} ast Дерево розбору. Наприклад, a*(b+c) стане добутком зі змінної a та суми b+c.
+ * @param {Builders} builders Функції, які збирають суми й добутки. Прості лишають a*1, спрощувальні повертають a.
  * @returns {import('./form.js').Form}
  */
 export function normalize(ast, builders) {
@@ -45,6 +45,7 @@ export function normalize(ast, builders) {
     return { sign: -sign, node };
   }
 
+  // sign — знак перед групою. Для b-c зі знаком -1 отримуємо доданки -b та +c.
   function collectTerms({ ast, sign }) {
     if (ast.kind !== 'bin' || (ast.op !== '+' && ast.op !== '-')) return expandTerm(applySign(toSigned(ast), sign));
     const rightSign = ast.op === '-' ? -sign : sign;
@@ -60,6 +61,7 @@ export function normalize(ast, builders) {
     return node.terms.map((term) => ({ sign: sign * term.sign, node: term.node }));
   }
 
+  // inverse показує, чи частина є дільником. У a/b для a маємо false, а для b — true.
   function collectFactors({ ast, inverse }) {
     if (ast.kind !== 'bin' || (ast.op !== '*' && ast.op !== '/')) return singleFactor({ ast, inverse });
     const left = collectFactors({ ast: ast.left, inverse });

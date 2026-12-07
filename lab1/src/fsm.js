@@ -7,7 +7,7 @@ const OPENING_FOR = { ')': '(', ']': '[' };
 /**
  * Проганяє токени через автомат і збирає ВСІ помилки, не зупиняючись на першій.
  * Дужки (стек) і коми в аргументах функцій слідкує сам аналізатор — скінченний автомат цього не вміє.
- * @param {string} src
+ * @param {string} src Текст виразу. Наприклад, для "a+*b" повідомляємо про зайвий * на позиції 2.
  * @returns {{ tokens: import('./lexer.js').Token[], errors: { pos: number, code: string, message: string }[], steps: object[] }}
  */
 export function analyze(src) {
@@ -28,6 +28,7 @@ export function analyze(src) {
   errors.sort((a, b) => a.pos - b.pos);
   return { tokens, errors, steps };
 
+  // tok — один токен. Наприклад, для "*" спочатку визначаємо клас MUL, потім робимо перехід.
   function feed(tok) {
     const input = inputClass(tok);
     if (isLexicalError(tok)) report({ code: tok.type, pos: errorPosition(tok), tok });
@@ -41,7 +42,7 @@ export function analyze(src) {
   }
 
   function transition({ tok, input }) {
-    // Стан і клас токена визначають перехід. Стек окремо перевіряє пари дужок.
+    // tok — конкретний токен, input — його клас. У a+*b шукаємо TABLE[OPERATOR][MUL].
     const cell = TABLE[state][input];
     if (isStrayClosingBracket({ input, cell })) return skipStrayBracket(tok);
 
@@ -51,6 +52,7 @@ export function analyze(src) {
     moveTo({ tok, input, next: cell.next, error });
   }
 
+  // next — новий стан, error — код помилки або порожній рядок. Після початкового a стан стає OPERAND.
   function moveTo({ tok, input, next, error }) {
     logStep({ tok, input, to: next, note: error });
     state = next;
@@ -74,6 +76,7 @@ export function analyze(src) {
     report({ code, pos: tok.pos, tok, ...extra });
   }
 
+  // code вибирає текст помилки, pos — індекс із нуля. Для * у "a+*b" pos = 2.
   function report({ code, pos, ...context }) {
     errors.push({ pos, code, message: MESSAGES[code]({ prev, ...context }) });
   }
@@ -95,6 +98,7 @@ export function analyze(src) {
     brackets.push({ char: tok.value, pos: tok.pos, isCall: state === S.FUNC });
   }
 
+  // tok — закривальна дужка. У "(a]" token "]" порівнюється з "(" зі стека. error — код із таблиці.
   function closeBracket(tok, error) {
     const opened = brackets.pop();
     if (opened.char !== OPENING_FOR[tok.value]) fail({ code: 'MISMATCH', tok, opened });

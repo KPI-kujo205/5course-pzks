@@ -7,7 +7,7 @@ const BINARY_OPERATIONS = {
 };
 
 /**
- * @param {import('./schedule.js').TreeNode} tree
+ * @param {import('./schedule.js').TreeNode} tree Корінь дерева. Для a*b повертаємо вузол * і два листки a та b.
  * @returns {import('./schedule.js').TreeNode[]} усі вузли, батько перед дітьми
  */
 export function nodesOf(tree) {
@@ -15,7 +15,7 @@ export function nodesOf(tree) {
 }
 
 /**
- * @param {import('./schedule.js').TreeNode} tree
+ * @param {import('./schedule.js').TreeNode} tree Корінь дерева обчислень. Для a*b+c*d висота 2, ширина 2, операцій 3.
  * @returns {{height: number, width: number, operations: number, levels: import('./schedule.js').TreeNode[][]}}
  *   levels[k - 1] — операції k-го ярусу
  */

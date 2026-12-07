@@ -10,10 +10,11 @@ import { T } from '../../lab1/src/lexer.js';
 
 /**
  * Будує дерево розбору з токенів, які пройшли аналіз Лаб 1. Індексація `A[i]` стає викликом `[]`.
- * @param {import('../../lab1/src/lexer.js').Token[]} tokens
+ * @param {import('../../lab1/src/lexer.js').Token[]} tokens Наприклад, токени a, +, b, *, c стають деревом a+(b*c).
  * @returns {Ast}
  */
 export function parse(tokens) {
+  // Усі функції читають той самий масив. index указує на наступний непрочитаний токен.
   let index = 0;
   return parseSum();
 
@@ -21,22 +22,28 @@ export function parse(tokens) {
     return tokens[index];
   }
 
+  // Повертаємо поточний токен і переходимо до наступного. У a+b після a бачимо +.
   function advance() {
     return tokens[index++];
   }
 
+  // value — очікуваний текст токена. Наприклад, matches(')') перевіряє дужку, не забираючи її.
   function matches(value) {
     return current()?.value === value;
   }
 
+  // У a+b*c читаємо a і цілий добуток b*c. Знак + між ними обробляємо тут.
   function parseSum() {
     return parseChain({ operators: ['+', '-'], parseOperand: parseProduct });
   }
 
+  // У a*b/c+d читаємо (a*b)/c і залишаємо + для parseSum.
   function parseProduct() {
     return parseChain({ operators: ['*', '/'], parseOperand: parseUnary });
   }
 
+  // operators — знаки цього рівня. parseOperand — функція, що читає одну частину.
+  // Наприклад, для ['+', '-'] передаємо parseProduct. У a-b-c змінна left стає a → a-b → (a-b)-c.
   function parseChain({ operators, parseOperand }) {
     let left = parseOperand();
     while (operators.includes(current()?.value)) {
@@ -46,6 +53,7 @@ export function parse(tokens) {
     return left;
   }
 
+  // Мінус перед операндом створює вузол neg. Наприклад, -a має один аргумент a.
   function parseUnary() {
     if (matches('-')) {
       advance();
@@ -58,6 +66,7 @@ export function parse(tokens) {
     return parsePower();
   }
 
+  // Правий операнд може містити ще один степінь: a^b^c читаємо як a^(b^c).
   function parsePower() {
     const base = parsePostfix();
     if (!matches('^')) return base;
@@ -65,6 +74,7 @@ export function parse(tokens) {
     return { kind: 'bin', op: '^', left: base, right: parseUnary() };
   }
 
+  // Для a[i] спочатку читаємо a, потім індекс i. Обидва стають аргументами вузла [].
   function parsePostfix() {
     let node = parsePrimary();
     while (matches('[')) {
@@ -89,6 +99,7 @@ export function parse(tokens) {
     }
   }
 
+  // opening — токен "(" або "[". Для (a+b)*c спочатку збираємо дерево a+b усередині дужок.
   function parseGroup(opening) {
     const closing = opening.value === '(' ? ')' : ']';
     const inner = parseSum();
@@ -97,6 +108,7 @@ export function parse(tokens) {
     return inner;
   }
 
+  // closing — символ кінця списку. Для f(a+b,c) це ")", а аргументи — дерева a+b і c.
   function parseArguments(closing) {
     if (matches(closing)) {
       advance();
@@ -112,7 +124,7 @@ export function parse(tokens) {
   }
 }
 
-/** @param {string} text */
+/** @param {string} text Текст числового токена. Наприклад, "0b101" або "101b" перетворюються на 5. */
 function numberValue(text) {
   if (/^0[xX]/.test(text)) return parseInt(text.slice(2), 16);
   if (/^0[bB]/.test(text)) return parseInt(text.slice(2), 2);

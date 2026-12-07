@@ -11,7 +11,7 @@
 /**
  * Будує дерево паралельної форми. Доданки й множники зливаються попарно, найраніші першими (як у алгоритмі Гаффмена),
  * тому висота мінімальна, а ярус кожної операції — найраніший із можливих, тобто ширина максимальна.
- * @param {import('./form.js').Form} form
+ * @param {import('./form.js').Form} form Нормалізований вираз. Наприклад, сума двох добутків a*b і c*d.
  * @returns {TreeNode}
  */
 export function schedule(form) {
@@ -53,19 +53,21 @@ export function schedule(form) {
     return { id: nextId++, kind, label, value, children: [], level: 0 };
   }
 
+  // label — знак операції, children — дерева операндів. Для + над двома добутками ярусу 1 отримаємо ярус 2.
   function opNode({ label, children }) {
     const level = 1 + Math.max(0, ...children.map((child) => child.level));
     return { id: nextId++, kind: 'op', label, children, level };
   }
 
   function mergeAll({ items, rules }) {
-    // Спочатку з'єднуємо готові раніше піддерева, щоб вони не чекали на глибші.
+    // items — піддерева в черзі, rules — дозволені злиття. З ярусів [0, 0, 1] спершу беремо обидва 0.
     const queue = [...items].sort((a, b) => a.tree.level - b.tree.level);
     while (queue.length > 1) insertByLevel({ queue, item: mergePair({ first: queue.shift(), second: queue.shift(), rules }) });
     const [last] = queue;
     return last.flipped ? rules.finish(last.tree) : last.tree;
   }
 
+  // first і second — два вибрані піддерева. Для +a і -b правила суми дають a-b.
   function mergePair({ first, second, rules }) {
     if (first.flipped === second.flipped) {
       return { tree: opNode({ label: rules.same, children: [first.tree, second.tree] }), flipped: first.flipped };
@@ -75,6 +77,7 @@ export function schedule(form) {
   }
 }
 
+// queue вже впорядкована за ярусами. item ярусу 1 вставляємо між ярусами 0 і 2.
 function insertByLevel({ queue, item }) {
   let position = queue.length;
   while (position > 0 && queue[position - 1].tree.level > item.tree.level) position--;

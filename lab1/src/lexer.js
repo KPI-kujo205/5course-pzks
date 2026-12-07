@@ -41,7 +41,7 @@ const BROKEN_CONSTANT_HINTS = {
 };
 
 /**
- * @param {string} src
+ * @param {string} src Вхідний рядок. Наприклад, "a+12" дає токени a, +, 12 з позиціями 0, 1, 2.
  * @returns {Token[]}
  */
 export function tokenize(src) {
@@ -74,6 +74,7 @@ export function errorPosition(token) {
   return token.errPos ?? token.pos;
 }
 
+// src — весь рядок, from — позиція початку токена. Для "a+12" з from = 2 читаємо "12".
 function readToken(src, from) {
   const c = src[from];
   // Читаємо всю числоподібну лексему, щоб знайти помилку в «2v» як в одному токені.
@@ -82,6 +83,7 @@ function readToken(src, from) {
   return { token: { type: symbolType(c), value: c, pos: from }, end: from + 1 };
 }
 
+// Для "a+12": from = 2, pattern дозволяє цифри, а classify визначає, що "12" — число.
 function readWord({ src, from, pattern, classify }) {
   const end = scanWhile({ src, from, pattern });
   const token = classify(src.slice(from, end), from);

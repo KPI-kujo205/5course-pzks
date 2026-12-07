@@ -96,7 +96,7 @@ export const TABLE = {
 /**
  * Клас вхідного символу для автомата. Некоректний операнд (BAD_NUMBER, BAD_IDENT)
  * вважається операндом, щоб аналіз міг іти далі.
- * @param {import('./lexer.js').Token} tok
+ * @param {import('./lexer.js').Token} tok Токен від лексера. Наприклад, "+" має клас SIGN, а "*" — MUL.
  */
 export function inputClass(tok) {
   switch (tok.type) {
