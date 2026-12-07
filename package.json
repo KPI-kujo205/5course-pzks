@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "web": "node serve.js"
+    "web": "node serve.js",
+    "lab3": "node lab3/src/cli.js factor",
+    "lab4": "node lab3/src/cli.js expand",
+    "test": "node --test lab*/test/*.test.js"
   }
 }

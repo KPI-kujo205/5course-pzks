@@ -63,6 +63,7 @@ export function normalize(ast, builders) {
   function collectFactors({ ast, inverse }) {
     if (ast.kind !== 'bin' || (ast.op !== '*' && ast.op !== '/')) return singleFactor({ ast, inverse });
     const left = collectFactors({ ast: ast.left, inverse });
+    // Ділення міняє роль правого операнда: a/(b/c) → a*c/b.
     const right = collectFactors({ ast: ast.right, inverse: ast.op === '/' ? !inverse : inverse });
     return { sign: left.sign * right.sign, factors: [...left.factors, ...right.factors] };
   }

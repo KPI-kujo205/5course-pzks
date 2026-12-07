@@ -41,6 +41,7 @@ export function analyze(src) {
   }
 
   function transition({ tok, input }) {
+    // Стан і клас токена визначають перехід. Стек окремо перевіряє пари дужок.
     const cell = TABLE[state][input];
     if (isStrayClosingBracket({ input, cell })) return skipStrayBracket(tok);
 

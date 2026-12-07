@@ -10,7 +10,7 @@ const ATOM_PRECEDENCE = 5;
 export function unparse(ast) {
   switch (ast.kind) {
     case 'num':
-      return String(ast.value);
+      return Number.isFinite(ast.value) ? ast.value.toLocaleString('en-US', { useGrouping: false, maximumSignificantDigits: 21 }) : String(ast.value);
     case 'var':
       return ast.name;
     case 'neg':
@@ -27,7 +27,7 @@ function unparseBinary({ op, left, right }) {
   const rightAssociative = op === '^';
   const leftText = operand({ ast: left, minPrecedence: rightAssociative ? own + 1 : own });
   const rightText = operand({ ast: right, minPrecedence: rightAssociative ? own : own + 1 });
-  return `${leftText}${op}${rightText}`;
+  return `${leftText}${op}${rightText.startsWith('-') ? `(${rightText})` : rightText}`;
 }
 
 function unparseCall({ name, args }) {

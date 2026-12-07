@@ -76,6 +76,7 @@ export function errorPosition(token) {
 
 function readToken(src, from) {
   const c = src[from];
+  // Читаємо всю числоподібну лексему, щоб знайти помилку в «2v» як в одному токені.
   if (/[0-9.]/.test(c)) return readWord({ src, from, pattern: /[0-9A-Za-z_.]/, classify: classifyNumericWord });
   if (/[A-Za-z_]/.test(c)) return readWord({ src, from, pattern: /\w/, classify: classifyName });
   return { token: { type: symbolType(c), value: c, pos: from }, end: from + 1 };

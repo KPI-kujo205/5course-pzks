@@ -59,6 +59,7 @@ export function schedule(form) {
   }
 
   function mergeAll({ items, rules }) {
+    // Спочатку з'єднуємо готові раніше піддерева, щоб вони не чекали на глибші.
     const queue = [...items].sort((a, b) => a.tree.level - b.tree.level);
     while (queue.length > 1) insertByLevel({ queue, item: mergePair({ first: queue.shift(), second: queue.shift(), rules }) });
     const [last] = queue;
