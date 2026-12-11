@@ -71,7 +71,7 @@ function steps(node, mode) {
   if (mode === 'factor') {
     results = factor(node);
   } else {
-    results = Array.from(expand(node));
+    results = expand(node);
   }
   const branches = children(node);
 

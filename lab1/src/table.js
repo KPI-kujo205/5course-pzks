@@ -1,5 +1,8 @@
 import { T } from './lexer.js';
 
+/**
+ * S - states, стани
+* */
 export const S = {
   START: 'START',
   OPERAND: 'OPERAND',
@@ -10,6 +13,19 @@ export const S = {
   COMMA: 'COMMA',
 };
 
+/**
+ * IN - класи токенів
+ *
+ * | Назва | Що до неї входить |
+ * |---|---|
+ * | OPERAND | Число або ім’я змінної, наприклад 12 чи a. |
+ * | FUNCTION | Ім’я функції, наприклад sin у sin(a). |
+ * | SIGN | + або -. Вони можуть стояти перед операндом, як у -a. |
+ * | MUL | *, / і ^. Назва скорочена, а в коді це спільний клас цих трьох операторів. |
+ * | LPAREN / LBRACKET | Відкривальні ( та [. Літера L означає left. |
+ * | CLOSE_BRACKET | Закривальні ) або ]. |
+ * | COMMA, END, UNKNOWN | Кома, спеціальний маркер кінця вводу або невідомий символ |
+ * */
 export const IN = {
   OPERAND: 'OPERAND',
   FUNCTION: 'FUNCTION',
