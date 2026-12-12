@@ -9,9 +9,6 @@
   :root { --work: #007452; --send: #9a4c00; }
   main { max-width: 660px; }
   .source { display: grid; gap: 6px; font-size: 14px; }
-  .settings { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; }
-  .settings label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
-  .settings input { width: 72px; }
   button { font: inherit; font-size: 14px; padding: 7px 11px; cursor: pointer; }
   button:disabled { cursor: default; }
   .actions { margin-top: 10px; }
@@ -38,6 +35,7 @@
   #tick-label { font-size: 14px; white-space: nowrap; }
   #more { margin-top: 16px; }
   #more details { margin: 0; border-top: 1px solid var(--line); padding: 8px 0; }
+  #timing-values { white-space: pre-line; }
   .scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
@@ -59,17 +57,6 @@
       <button>Змоделювати</button>
       <button type="button" class="action-link" id="relay-example">Приклад через P1</button>
     </div>
-    <details id="timing">
-      <summary>Тривалість у тактах</summary>
-      <div class="settings">
-        <label><span>+</span><input id="add" type="number" min="1" max="9999" value="1" required></label>
-        <label><span>−</span><input id="subtract" type="number" min="1" max="9999" value="1" required></label>
-        <label><span>*</span><input id="multiply" type="number" min="1" max="9999" value="3" required></label>
-        <label><span>/</span><input id="divide" type="number" min="1" max="9999" value="4" required></label>
-        <label><span>Інші операції</span><input id="other" type="number" min="1" max="9999" value="4" required></label>
-        <label><span>Передача за один перехід</span><input id="hop" type="number" min="1" max="9999" value="1" required></label>
-      </div>
-    </details>
   </form>
   <p id="notice" class="error" role="status"></p>
   <section id="results" hidden>
@@ -94,6 +81,10 @@
     </div>
     <div id="star-status" role="status"></div>
     <div id="more">
+      <details>
+        <summary>Тривалість у тактах</summary>
+        <p class="metrics" id="timing-values"></p>
+      </details>
       <details id="schedule">
         <summary>Повний розклад</summary>
         <div class="scroll">

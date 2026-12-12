@@ -4,8 +4,15 @@ import { renderTree } from '../lab2/tree-view.js';
 import { simulate } from './src/simulate.js';
 
 const get = (id) => document.getElementById(id);
-const time = (id) => get(id).valueAsNumber;
+const currentTick = () => get('tick').valueAsNumber;
 const format = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
+// Фіксовані тривалості для демонстрації варіанта №14.
+const durations = { '+': 1, '-': 1, '*': 3, '/': 4, other: 4 };
+const hop = 1;
+const operationNames = new Map([
+  ['+', 'Додавання'], ['-', 'Віднімання'], ['*', 'Множення'], ['/', 'Ділення'],
+  ['^', 'Піднесення до степеня'], ['neg', 'Унарний мінус'], ['[]', 'Індексація'],
+]);
 let starEvents = [];
 let changes = [];
 
@@ -17,17 +24,13 @@ get('simulation').addEventListener('input', () => {
   get('results').hidden = true;
   get('notice').textContent = '';
 });
-get('timing').addEventListener('invalid', () => {
-  get('timing').open = true;
-}, true);
 get('relay-example').addEventListener('click', () => {
-  get('simulation').reset();
   get('source').value = 'a/b+c*d+e*f+g*h';
   update();
 });
-get('tick').addEventListener('input', () => showTick(time('tick')));
-get('previous-step').addEventListener('click', () => showTick(changes.findLast((tick) => tick < time('tick'))));
-get('next-step').addEventListener('click', () => showTick(changes.find((tick) => tick > time('tick'))));
+get('tick').addEventListener('input', () => showTick(currentTick()));
+get('previous-step').addEventListener('click', () => showTick(changes.findLast((tick) => tick < currentTick())));
+get('next-step').addEventListener('click', () => showTick(changes.find((tick) => tick > currentTick())));
 update();
 
 function update() {
@@ -44,12 +47,12 @@ function update() {
     return;
   }
 
-  const durations = { '+': time('add'), '-': time('subtract'), '*': time('multiply'), '/': time('divide'), other: time('other') };
   const { tree } = result;
-  const { events, sequentialTime, parallelTime, speedup, efficiency } = simulate({ tree, durations, hop: time('hop') });
+  const { events, sequentialTime, parallelTime, speedup, efficiency } = simulate({ tree, durations, hop });
   const acceleration = speedup === null ? '—' : `${format.format(speedup)}×`;
   const utilization = efficiency === null ? '—' : `${format.format(efficiency * 100)}%`;
   get('metrics').textContent = `Послідовно ${sequentialTime} тактів · паралельно ${parallelTime} тактів · прискорення ${acceleration} · ефективність ${utilization}`;
+  get('timing-values').textContent = describeTiming(events);
   get('events').replaceChildren(...events.map(eventRow));
   get('schedule').hidden = !events.length;
   starEvents = events;
@@ -60,6 +63,28 @@ function update() {
   showTick(0);
   get('tree').innerHTML = renderTree(tree);
   get('results').hidden = false;
+}
+
+function describeTiming(events) {
+  const operations = new Map();
+  let transfers = 0;
+
+  // Для a*b+c*d у розкладі два множення по 3 такти та одне додавання на 1 такт.
+  for (const event of events) {
+    if (event.kind === 'transfer') {
+      transfers++;
+      continue;
+    }
+    const { label } = event.node;
+    const group = operations.get(label) ?? { count: 0, duration: event.end - event.start };
+    group.count++;
+    operations.set(label, group);
+  }
+
+  const lines = Array.from(operations, ([label, { count, duration }]) =>
+    `${operationNames.get(label) ?? label}: ${count} × ${duration} = ${count * duration}`);
+  if (transfers) lines.push(`Передачі: ${transfers} × ${hop} = ${transfers * hop}`);
+  return lines.join('\n') || 'У виразі немає операцій.';
 }
 
 function showTick(tick) {
