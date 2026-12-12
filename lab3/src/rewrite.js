@@ -15,7 +15,6 @@ import { expand } from '../../lab4/src/expand.js';
 export function rewrite({ source, mode, limit = 128, maxNodes = 512 }) {
   if (mode !== 'factor' && mode !== 'expand') throw new Error('Невідомий вид перетворення');
 
-  // лаба3-крок1: Для a/b Лаба 1 повертає токени [a, /, b] і список помилок.
   const { tokens, errors } = analyze(source);
   if (errors.length) return { status: 'syntax-errors', errors };
 
