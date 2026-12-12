@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаб 5 · Матрична система</title>
+<link rel="stylesheet" href="../lab3/rewrite.css">
+<style>
+  :root { --work: #007452; --send: #9a4c00; }
+  main { max-width: 660px; }
+  .source { display: grid; gap: 6px; font-size: 14px; }
+  .settings { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; }
+  .settings label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+  .settings input { width: 72px; }
+  button { font: inherit; font-size: 14px; padding: 7px 11px; cursor: pointer; }
+  button:disabled { cursor: default; }
+  .actions { margin-top: 10px; }
+  .action-link { color: var(--muted); background: none; border: 0; text-decoration: underline; }
+  .action-link:hover { color: var(--text); }
+  .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .controls[hidden] { display: none; }
+  .controls input[type=range] { flex: 1 1 120px; padding: 0; border: 0; }
+  #star { display: block; width: min(100%, 300px); margin: 12px auto; }
+  #star .link { stroke: var(--edge); stroke-width: 2; }
+  #star .link.active { stroke: var(--send); stroke-width: 3; }
+  #star .processor circle { fill: var(--bg); stroke: var(--muted); stroke-width: 2; }
+  #star .processor.active circle { stroke: var(--work); stroke-width: 4; }
+  #star text { fill: var(--text); font: 14px ui-monospace, monospace; text-anchor: middle; }
+  @media (prefers-color-scheme: dark) {
+    :root { --work: #5bd6ad; --send: #ffb66e; }
+  }
+  #star-status { margin: 10px 0 0; min-height: 1.5em; font-size: 14px; }
+  #star-status p { margin: 0; overflow-wrap: anywhere; }
+  #star-status .operation { color: var(--work); }
+  #star-status .transfer { color: var(--send); }
+  #results { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px; }
+  #metrics { margin: 0; white-space: normal; }
+  #tick-label { font-size: 14px; white-space: nowrap; }
+  #more { margin-top: 16px; }
+  #more details { margin: 0; border-top: 1px solid var(--line); padding: 8px 0; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child, td:nth-child(2) { white-space: nowrap; }
+</style>
+<script type="module" src="./view.js"></script>
+</head>
+<body>
+<main>
+  <nav aria-label="Лабораторні роботи">
+    <a href="../lab1/">Лаб 1</a><a href="../lab2/">Лаб 2</a><a href="../lab3/">Лаб 3</a><a href="../lab4/">Лаб 4</a><a href="./" aria-current="page">Лаб 5</a>
+  </nav>
+  <h1>Матрична система «Зірка» · Варіант №14</h1>
+  <form id="simulation">
+    <label class="source">Арифметичний вираз
+      <input id="source" type="text" value="a*b+c*d" required spellcheck="false" autocomplete="off">
+    </label>
+    <div class="controls actions">
+      <button>Змоделювати</button>
+      <button type="button" class="action-link" id="relay-example">Приклад через P1</button>
+    </div>
+    <details id="timing">
+      <summary>Тривалість у тактах</summary>
+      <div class="settings">
+        <label><span>+</span><input id="add" type="number" min="1" max="9999" value="1" required></label>
+        <label><span>−</span><input id="subtract" type="number" min="1" max="9999" value="1" required></label>
+        <label><span>*</span><input id="multiply" type="number" min="1" max="9999" value="3" required></label>
+        <label><span>/</span><input id="divide" type="number" min="1" max="9999" value="4" required></label>
+        <label><span>Інші операції</span><input id="other" type="number" min="1" max="9999" value="4" required></label>
+        <label><span>Передача за один перехід</span><input id="hop" type="number" min="1" max="9999" value="1" required></label>
+      </div>
+    </details>
+  </form>
+  <p id="notice" class="error" role="status"></p>
+  <section id="results" hidden>
+    <p class="metrics" id="metrics" role="status"></p>
+    <svg id="star" viewBox="0 0 360 144" role="img" aria-label="P1 у центрі зірки з окремими зв’язками до P2 і P3">
+      <defs>
+        <marker id="star-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+          <path d="M0 0 8 4 0 8Z" fill="var(--send)"/>
+        </marker>
+      </defs>
+      <line id="link-1" class="link" x1="157" y1="42" x2="83" y2="99"/>
+      <line id="link-2" class="link" x1="203" y1="42" x2="277" y2="99"/>
+      <g id="processor-0" class="processor"><circle cx="180" cy="27" r="22"/><text x="180" y="32">P1</text></g>
+      <g id="processor-1" class="processor"><circle cx="60" cy="114" r="22"/><text x="60" y="119">P2</text></g>
+      <g id="processor-2" class="processor"><circle cx="300" cy="114" r="22"/><text x="300" y="119">P3</text></g>
+    </svg>
+    <div class="controls" id="star-controls">
+      <button type="button" id="previous-step">← Назад</button>
+      <button type="button" id="next-step">Далі →</button>
+      <label for="tick" id="tick-label">Такт 0</label>
+      <input id="tick" type="range" min="0" value="0">
+    </div>
+    <div id="star-status" role="status"></div>
+    <div id="more">
+      <details id="schedule">
+        <summary>Повний розклад</summary>
+        <div class="scroll">
+          <table aria-label="Розклад виконання">
+            <thead><tr><th scope="col">Такти</th><th scope="col">Процесор / зв’язок</th><th scope="col">Дія</th></tr></thead>
+            <tbody id="events"></tbody>
+          </table>
+        </div>
+      </details>
+      <details><summary>Дерево з лаби 2</summary><div id="tree" class="tree"></div></details>
+      <details>
+        <summary>Правила моделі</summary>
+        <p class="metrics">Початкові операнди доступні на всіх процесорах. Кожну операцію ставимо на процесор, який завершить її найраніше з урахуванням передач. Одночасно кожен процесор виконує одну операцію, а кожен зв’язок передає один результат. Обчислення й передача можуть іти паралельно.</p>
+        <p class="metrics">Прискорення = послідовний час / паралельний час. Ефективність = прискорення / 3 × 100%.</p>
+      </details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

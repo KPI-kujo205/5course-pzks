@@ -8,7 +8,7 @@ const title = mode === 'factor' ? 'Винесення за дужки' : 'Роз
 const samples = Object.entries(SAMPLES[mode]);
 const main = document.querySelector('main');
 main.innerHTML = `
-  <nav aria-label="Лабораторні роботи">${[1, 2, 3, 4].map((number) =>
+  <nav aria-label="Лабораторні роботи">${[1, 2, 3, 4, 5].map((number) =>
     `<a href="../lab${number}/"${number === lab ? ' aria-current="page"' : ''}>Лаб ${number}</a>`).join('')}</nav>
   <h1>${title}</h1>
   <div class="row">
